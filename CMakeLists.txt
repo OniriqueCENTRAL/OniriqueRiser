@@ -40,7 +40,7 @@ endif()
 
 juce_add_plugin(OniriqueRiser
     COMPANY_NAME                Onirique
-    PLUGIN_MANUFACTURER_CODE    Onrq
+    PLUGIN_MANUFACTURER_CODE    Onir
     PLUGIN_CODE                 Orsr
     FORMATS                     ${ONIRIQUE_FORMATS}
     AU_MAIN_TYPE                kAudioUnitType_Effect
@@ -53,6 +53,15 @@ juce_add_plugin(OniriqueRiser
     AAX_IDENTIFIER              store.onirique.riser
     AAX_CATEGORY                AAX_ePlugInCategory_Effect
     COPY_PLUGIN_AFTER_BUILD     FALSE)
+
+# Code fabricant : « Onir » pour VST3 et AU, l'identité du plugin depuis sa sortie (les projets des DAW le cherchent sous
+# ce code). Pour AAX, le code enregistré chez Avid : « Onrq ». JUCE donne d'office le même code aux deux, on le change
+# ici pour AAX seulement.
+foreach(prop COMPILE_DEFINITIONS INTERFACE_COMPILE_DEFINITIONS)
+    get_target_property(defs OniriqueRiser ${prop})
+    list(TRANSFORM defs REPLACE "^JucePlugin_AAXManufacturerCode=.*$" "JucePlugin_AAXManufacturerCode=0x4f6e7271")
+    set_target_properties(OniriqueRiser PROPERTIES ${prop} "${defs}")
+endforeach()
 
 target_sources(OniriqueRiser PRIVATE
     Source/PluginProcessor.cpp
